@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIVA // Advanced Diagnostic Engine</title>
+    <!-- Core Styling & Frameworks -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --cyan: #06b6d4; --blue: #2563eb; }
+        body { background-color: #020617; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        .glass-card {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 40px;
+            box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.8);
+        }
+
+        .view-section { transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hidden-view { display: none; opacity: 0; transform: translateY(20px); }
+        .active-view { display: block; opacity: 1; transform: translateY(0); }
+
+        pre[class*="language-"] {
+            margin: 0 !important;
+            background: transparent !important;
+            padding: 2.5rem !important;
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 13px !important;
+            line-height: 1.8 !important;
+        }
+
+        .prose h2 {
+            color: #f1f5f9;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            font-weight: 800;
+            margin-top: 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Ambient background glow */
+        .glow {
+            position: fixed;
+            width: 50vw;
+            height: 50vw;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.15;
+        }
+    </style>
+</head>
+<body class="text-slate-300 selection:bg-cyan-500/30">
+
+    <div class="glow bg-cyan-500 top-[-10%] left-[-10%]"></div>
+    <div class="glow bg-blue-600 bottom-[-10%] right-[-10%]"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 border-b border-white/5 bg-[#020617]/80 backdrop-blur-xl px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg>
+            </div>
+            <span class="font-extrabold tracking-tighter text-xl text-white uppercase italic">AIVA <span class="text-slate-500 font-light">KERNEL</span></span>
+        </div>
+        <div class="flex gap-4 text-[10px] font-bold tracking-[0.2em] text-slate-500 uppercase">
+            <span class="animate-pulse text-cyan-400">● SYSTEM LIVE</span>
+        </div>
+    </nav>
+
+    <main class="pt-24 min-h-screen px-6 lg:px-12 pb-12">
+        
+        <!-- STAGE 1: LANDING -->
+        <section id="view-landing" class="view-section active-view max-w-4xl mx-auto text-center mt-20">
+            <div class="inline-block px-4 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] font-bold tracking-widest text-cyan-400 uppercase mb-8">Architectural Intelligence Engine</div>
+            <h1 class="text-7xl font-extrabold text-white mb-8 tracking-tight leading-none">Debug with <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 italic">Predictive Logic.</span></h1>
+            <p class="text-lg text-slate-400 mb-12 max-w-2xl mx-auto leading-relaxed">Fix deep logical flaws and architectural debt with the world's fastest inference model. Precision diagnostics for modern engineers.</p>
+            <button onclick="navigate('input')" class="bg-white text-black font-black px-12 py-5 rounded-full hover:scale-105 transition-all uppercase text-xs tracking-widest">Boot Interface</button>
+        </section>
+
+        <!-- STAGE 2: INPUT -->
+        <section id="view-input" class="view-section hidden-view max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <div class="lg:col-span-8 glass-card p-10">
+                    <h2 class="text-[10px] font-bold text-slate-500 tracking-[0.4em] uppercase mb-8 italic">Source Fragment</h2>
+                    <textarea id="code-input" class="w-full h-[450px] bg-slate-950/40 border border-white/5 rounded-3xl p-8 font-mono text-sm text-cyan-50 focus:border-cyan-500/40 outline-none transition-all" placeholder="// Paste code snippet here..."></textarea>
+                </div>
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="glass-card p-8">
+                        <h2 class="text-[10px] font-bold text-slate-500 tracking-[0.4em] uppercase mb-8 italic">Parameters</h2>
+                        <div class="space-y-6">
+                            <input id="issue-input" type="text" class="w-full bg-slate-950/50 border border-white/5 rounded-2xl p-4 text-sm text-white outline-none" placeholder="Target error description">
+                            <select id="user-level" class="w-full bg-slate-950/50 border border-white/5 rounded-2xl p-4 text-sm text-white outline-none">
+    <option value="Beginner">Beginner</option>
+    <option value="Intermediate" selected>Intermediate</option>
+    <option value="Advanced">Advanced</option>
+</select>
+
+<input type="file" id="file-upload" class="w-full mt-4 text-sm text-white">
+                        </div>
+                    </div>
+                    <button onclick="triggerAnalysis()" class="w-full py-6 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black rounded-3xl uppercase tracking-widest text-xs hover:shadow-2xl hover:shadow-cyan-500/20 transition-all">Start Deep Scan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 3: DASHBOARD -->
+        <section id="view-output" class="view-section hidden-view max-w-7xl mx-auto">
+            <div id="loader" class="hidden fixed inset-0 z-[100] bg-[#020617]/90 flex flex-col items-center justify-center backdrop-blur-xl">
+                <div class="w-12 h-12 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mb-6"></div>
+                <p class="text-[10px] tracking-[0.5em] text-cyan-400 font-bold uppercase animate-pulse">Processing Intelligence</p>
+            </div>
+
+            <div class="flex items-center justify-between mb-8">
+                <button onclick="navigate('input')" class="text-[10px] font-bold text-slate-500 hover:text-white uppercase tracking-widest flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    Eject Buffer
+                </button>
+                <div id="bug-badge" class="px-6 py-2 bg-red-500/10 border border-red-500/20 text-red-400 rounded-full text-[10px] font-black uppercase tracking-widest">Logic Anomaly</div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Left Content -->
+                <div class="lg:col-span-8 glass-card p-12">
+                    <div id="diagnosis-content" class="prose prose-invert max-w-none text-slate-400 text-sm"></div>
+                    <div id="fix-container" class="mt-10 rounded-3xl overflow-hidden border border-white/5 bg-black/30 hidden">
+                        <div class="px-8 py-4 bg-slate-900/50 border-b border-white/5 flex justify-between">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase">Fixed Implementation</span>
+                        </div>
+                        <div id="code-mount"></div>
+                    </div>
+                </div>
+                <!-- Right Stats -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="glass-card p-8">
+                        <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-10 italic">Performance Profile</h3>
+                        <div class="space-y-10">
+                            <div>
+                                <div class="flex justify-between text-[10px] font-bold mb-3"><span>READABILITY</span><span id="score-r">0%</span></div>
+                                <div class="h-1 bg-white/5 rounded-full overflow-hidden"><div id="bar-r" class="h-full bg-cyan-500 w-0 transition-all duration-1000"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] font-bold mb-3"><span>EFFICIENCY</span><span id="score-e">0%</span></div>
+                                <div class="h-1 bg-white/5 rounded-full overflow-hidden"><div id="bar-e" class="h-full bg-blue-500 w-0 transition-all duration-1000"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 flex justify-between items-center border-l-4 border-l-cyan-500">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase">Complexity</span>
+                        <span id="comp-tag" class="font-mono text-cyan-400 font-bold">O(?)</span>
+                    </div>
+                    <div id="rec-list" class="space-y-4"></div>
+                </div>
+                <div style="position:fixed;bottom:20px;left:20px;display:flex;gap:10px;z-index:999;">
+    <button onclick="copyCodeAddon()" style="padding:10px 15px;border-radius:20px;background:#06b6d4;color:black;font-size:12px;">Copy</button>
+    <button onclick="downloadCodeAddon()" style="padding:10px 15px;border-radius:20px;background:#2563eb;color:white;font-size:12px;">Download</button>
+    <button onclick="startVoiceAddon()" style="padding:10px 15px;border-radius:20px;background:#22c55e;color:black;font-size:12px;">🎤</button>
+</div>
+<!-- ================================
+     AIVA ADD-ONS UI (NO CONFLICT)
+================================ -->
+
+<!-- Chat -->
+<div id="aiva-chat-box" style="position:fixed;bottom:80px;right:20px;width:320px;height:420px;background:#020617;border:1px solid #333;border-radius:12px;display:none;flex-direction:column;z-index:9999;">
+    <div style="padding:10px;background:#111;color:#67e8f9;">AIVA Chat</div>
+    <div id="aiva-chat-messages" style="flex:1;overflow:auto;padding:10px;font-size:12px;"></div>
+    <input id="aiva-chat-input" placeholder="Ask about code..." style="padding:10px;background:#000;color:white;border:none;">
+</div>
+
+<button id="aiva-chat-btn" style="position:fixed;bottom:20px;right:20px;width:55px;height:55px;border-radius:50%;background:#06b6d4;color:black;font-size:22px;z-index:9999;">💬</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+function navigate(view) {
+    document.querySelectorAll('.view-section').forEach(v => {
+        v.classList.add('hidden-view');
+        v.classList.remove('active-view');
+    });
+
+    setTimeout(() => {
+        const active = document.getElementById(`view-${view}`);
+        if (active) {
+            active.classList.remove('hidden-view');
+            active.classList.add('active-view');
+        }
+    }, 100);
+}
+
+async function triggerAnalysis() {
+    const code = document.getElementById('code-input').value;
+    const prompt = document.getElementById('issue-input').value;
+    const level = document.getElementById('user-level').value;
+
+    if (!code.trim()) {
+        alert("Please enter code");
+        return;
+    }
+
+    navigate('output');
+    document.getElementById('loader').classList.remove('hidden');
+
+    try {
+        const res = await fetch('/debug', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, prompt, level })
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+            renderOutput(result.data);
+        } else {
+            alert(result.error);
+        }
+
+    } catch (err) {
+        console.error(err);
+        alert("Server error");
+    }
+
+    document.getElementById('loader').classList.add('hidden');
+}
+
+function renderOutput(data) {
+    document.getElementById('bug-badge').innerText = data.bug_type || "Bug";
+    document.getElementById('comp-tag').innerText = data.complexity || "O(n)";
+
+    document.getElementById('diagnosis-content').innerHTML =
+        `<p>${data.explanation || ""}</p>`;
+
+    const codeHTML = `
+        <pre class="language-python">
+        <code>${escapeHTML(data.fixed_code || "")}</code>
+        </pre>
+    `;
+
+    document.getElementById('code-mount').innerHTML = codeHTML;
+    document.getElementById('fix-container').classList.remove('hidden');
+
+    if (window.Prism) Prism.highlightAll();
+
+    // Scores
+    const r = data.quality?.readability || 0;
+    const e = data.quality?.efficiency || 0;
+
+    document.getElementById('bar-r').style.width = r + '%';
+    document.getElementById('score-r').innerText = r + '%';
+
+    document.getElementById('bar-e').style.width = e + '%';
+    document.getElementById('score-e').innerText = e + '%';
+}
+
+function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+</script>
